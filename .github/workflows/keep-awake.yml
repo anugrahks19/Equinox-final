@@ -1,0 +1,39 @@
+name: Keep Equinox Active 🦅
+
+on:
+  schedule:
+    # Run every 6 hours to ensure the Streamlit app remains active and awake
+    - cron: '0 */6 * * *'
+  workflow_dispatch: # Allows manual triggering from the GitHub Actions tab
+
+jobs:
+  keep-awake:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Equinox Application
+        run: |
+          echo "=========================================================="
+          echo "🦅 EQUINOX SYSTEMS - AUTOMATED KEEP-ALIVE SYSTEM 🦅"
+          echo "=========================================================="
+          echo "Initiating connection to Equinox Streamlit Dashboard..."
+          
+          # Ping Equinox Streamlit App
+          URL="https://equinox12.streamlit.app/"
+          echo "Target URL: $URL"
+          
+          # Fetch headers to inspect response status and make a request
+          RESPONSE=$(curl -sI "$URL" | head -n 1)
+          
+          if [ -z "$RESPONSE" ]; then
+            echo "❌ Error: No response received from server. Equinox might be offline or sleeping deeply."
+            # Fallback full request to try and trigger cold-start wakeup
+            echo "Attempting standard GET request to trigger wakeup..."
+            curl -s "$URL" > /dev/null
+          else
+            echo "📡 Response Received: $RESPONSE"
+            echo "🚀 Warmup Successful! Equinox has been pinged and is active."
+          fi
+          
+          echo "=========================================================="
+          echo "Telemetry ping sequence completed."
+          echo "=========================================================="
